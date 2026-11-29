@@ -15,7 +15,19 @@ def get_genre_similarity_scores(seed_id, candidate_ids, movies_df):
         union = sum(seed_movie | candidate_movie)
         similarity_scores[candidate_id] = intersection / union
 
-    return similarity_scores 
+    return similarity_scores
+
+def get_seed_genre_coverage(seed_id, candidate_ids, movies_df):
+    genre_matrix = movies_df.set_index("movieId")["genres"].str.get_dummies(sep="|")
+    seed_movie = genre_matrix.loc[seed_id]
+    similarity_scores = {}
+
+    for candidate_id in candidate_ids:
+        candidate_movie = genre_matrix.loc[candidate_id]
+        intersection = sum(seed_movie & candidate_movie)
+        similarity_scores[candidate_id] = intersection / sum(seed_movie)
+
+    return similarity_scores
 
 def get_cosine_genre_scores(matrix, seed_id, movies_df=df_movies, cosine_weight=0.8):
     cosine_scores = score_candidates_from_seed(matrix, seed_id)

@@ -1,6 +1,6 @@
 import pytest
 import pandas as pd
-from cosine_genre_hybrid import get_cosine_genre_scores, get_genre_similarity_scores
+from cosine_genre_hybrid import get_cosine_genre_scores, get_genre_similarity_scores, get_seed_genre_coverage
 from math import sqrt
 
 def test_genre_similarity_scores():
@@ -36,3 +36,14 @@ def test_no_shared_fans_candidate():
     assert 10 not in hybrid_scores
     assert hybrid_scores[20] == pytest.approx(0.8 * (1 / sqrt(2)) + 0.2 * (1 / 3))
     assert 30 not in hybrid_scores
+
+def test_seed_genre_coverage():
+    movies_df = pd.DataFrame({
+        "movieId": [10, 20, 30],
+        "genres": ["Drama|Romance", "Drama|Romance|Comedy", "Drama"],
+    })
+
+    coverage = get_seed_genre_coverage(10, [20, 30], movies_df)
+
+    assert coverage[20] == 1.0
+    assert coverage[30] == 0.5
