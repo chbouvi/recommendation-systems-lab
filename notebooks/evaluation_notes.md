@@ -482,3 +482,16 @@ Did cosine + genre improve on the other two methods for this seed? It scored abo
 I tried dividing the shared genre count by the number of genres on the seed, instead of by the total distinct genres across both movies. For *Sense and Sensibility*, this gives both *Emma* and *Sliding Doors* a genre score of 1.0. With the same 0.8 cosine / 0.2 genre blend, *Emma* moved from 12th to 2nd and *Sliding Doors* moved from 1st to 4th.
 
 The new top five were *Beautiful Girls*, *Emma*, *Don Juan DeMarco*, *Sliding Doors*, and *Romeo + Juliet*. All five got full genre credit. *Beautiful Girls* and *Emma* also had the same cosine score, so the new genre score could not distinguish them. This fixes the extra-genre penalty on *Emma*, but does not clearly improve the whole list. The dashboard and evaluation still use the original genre formula.
+
+### Checking MovieLens tags
+
+The tags file has tags for 1,572 of 9,742 movies. *Sense and Sensibility* and *Emma* both have a "Jane Austen" tag; *Persuasion* does too. *Sliding Doors* has "alternate universe," and *Beautiful Girls* has no tags. This gives a more specific clue than Drama/Romance, but most movies have no tags.
+
+I tried adding 0.05 to the existing cosine + genre score whenever a candidate shared at least one tag with the seed. For *Sense and Sensibility*, *Persuasion* moved from 7th to 1st and *Emma* from 12th to 2nd. The top five for *Toy Story* and *Pride & Prejudice* did not change in this small check. I did not change the recommender yet.
+
+An exact tag match can also be misleading. *Pride & Prejudice* is tagged "In Netflix queue," which appears on 131 movies and has nothing to do with story similarity. Any tag bonus would need to handle generic tags like that.
+
+### SVD Experiment
+
+Tried SVD with 100 components on the same 5,000 hidden-movie trials, refitting without the hidden rating. Hit Rate@20 was 7.60%, below basic item-to-item cosine (8.80%). It moved Emma to 5th for Sense and Sensibility, but also put The Sixth Sense near the top for Toy Story. It seems to capture shared audiences more than the kind of movie similarity I want.
+
