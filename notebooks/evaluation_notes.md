@@ -391,4 +391,94 @@ The run finished with 5,000 matched trials per method. Cosine + genre had a Hit 
 
 At K=20, both cosine + genre and item-to-item found the hidden movie in 292 trials. Item-to-item alone found it in 148 trials, and cosine + genre alone found it in 93. Adding genres changed which movies were recovered, but it did not improve overall hidden-movie recovery in this run.
 
-This result does not tell me whether its recommendations feel more similar to the seed. I still need to score its lists using the same movie examples above before deciding whether the blend helped with that goal.
+This result does not tell me whether its recommendations feel more similar to the seed. The movie checks below look at that separately.
+
+## Cosine + Genre Similarity Check (November 29, 2026)
+
+Use the same scale as the earlier movie checks: 2 = strong match, 1 = some connection but questionable, 0 = unrelated. Score each movie against the seed, then note any results that surprised me.
+
+### Toy Story (1995)
+
+What counts as similar: Family movies about friendship and adventure.
+
+- Toy Story 2 (1999) (2)
+- Monsters, Inc. (2001) (2)
+- Shrek (2001) (2)
+- Finding Nemo (2003) (2)
+- Aladdin (1992) (2)
+
+Total: 10/10
+
+Notes:
+
+### Pride & Prejudice (2005)
+
+What counts as similar: Period romance, family and marriage pressures, social class.
+
+- Pride and Prejudice (1995) (2)
+- Duchess, The (2008) (2)
+- Easy A (2010) (1)
+- Walk to Remember, A (2002) (1)
+- Roman Holiday (1953) (1)
+
+Total: 7/10
+
+Notes:
+- *The Duchess* is the closest of these four: period setting, marriage pressure, and social class.
+- The other three have some romance or social pressure, but differ more in setting and story.
+
+### Comparison
+
+Did cosine + genre give better matches than item-to-item and content-based for either seed?
+- Toy Story: Better than item-to-item (7/10), tied with content-based (10/10).
+- Pride & Prejudice: Yes, slightly (7/10 versus 6/10 for item-to-item and 5/10 for content-based).
+
+## Sense and Sensibility (1995) Recommendation Check
+
+Use the same 0–2 scale as above. Score each recommendation for how well it matches the seed, not whether it is a good movie on its own.
+
+What counts as similar: Period romance, family and marriage pressure, and social class.
+
+### Content-based
+
+- Forrest Gump (1994) (0)
+- American Beauty (1999) (0)
+- Good Will Hunting (1997) (0)
+- Titanic (1997) (1)
+- Eternal Sunshine of the Spotless Mind (2004) (1)
+
+Total: 2/10
+
+### Item-to-item
+
+- Dead Man Walking (1995) (0)
+- Monsoon Wedding (2001) (1)
+- Beautiful Girls (1996) (1)
+- Emma (1996) (2)
+- Amadeus (1984) (0)
+
+Total: 4/10
+
+### Cosine + genre
+
+- Sliding Doors (1998) (1)
+- William Shakespeare's Romeo + Juliet (1996) (1)
+- Jerry Maguire (1996) (1)
+- Leaving Las Vegas (1995) (0)
+- Talk to Her (Hable con Ella) (2002) (0)
+
+Total: 3/10
+
+Notes on surprising matches:
+- *Emma* is the closest match here: another Austen period story about romance and class.
+- *Monsoon Wedding* has family and marriage pressure, but a very different setting and tone.
+- *Romeo + Juliet* has romance and family conflict, but its modern setting and tragic, heightened tone make it a loose match.
+- The other modern romances share relationship themes without much of the seed's setting or story. These scores are provisional, based on their plots.
+
+Did cosine + genre improve on the other two methods for this seed? It scored above content-based (2/10) but below item-to-item (4/10) on these provisional scores.
+
+### Seed genre coverage experiment
+
+I tried dividing the shared genre count by the number of genres on the seed, instead of by the total distinct genres across both movies. For *Sense and Sensibility*, this gives both *Emma* and *Sliding Doors* a genre score of 1.0. With the same 0.8 cosine / 0.2 genre blend, *Emma* moved from 12th to 2nd and *Sliding Doors* moved from 1st to 4th.
+
+The new top five were *Beautiful Girls*, *Emma*, *Don Juan DeMarco*, *Sliding Doors*, and *Romeo + Juliet*. All five got full genre credit. *Beautiful Girls* and *Emma* also had the same cosine score, so the new genre score could not distinguish them. This fixes the extra-genre penalty on *Emma*, but does not clearly improve the whole list. The dashboard and evaluation still use the original genre formula.
