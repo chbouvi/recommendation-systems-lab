@@ -1,6 +1,6 @@
 # Recommendation Systems Lab
 
-I use Python and the [MovieLens latest-small dataset](https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html) to build and compare movie recommenders. Each method starts with one movie someone liked. I use a Streamlit dashboard to look at the recommendations and evaluation results.
+A Python project where I build and compare ways to recommend movies using the [MovieLens latest-small dataset](https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html). Each method starts with one movie someone liked. I use a Streamlit dashboard to look at the recommendations and evaluation results.
 
 I'm interested in two questions: can a method find another movie the user liked, and does it recommend movies that actually resemble the starting movie? I've found that these aren't always the same thing.
 
@@ -40,7 +40,7 @@ The evaluator also reports K=5 and K=10, plus Precision@K and Recall@K. Because 
 
 This test measures whether a method can recover another movie the user liked. Someone who likes *Toy Story* might also like a horror movie, but a good list of movies similar to *Toy Story* could still miss that hidden horror movie. I also score a few recommendation lists by hand in my [evaluation notes](notebooks/evaluation_notes.md).
 
-## Run locally
+## Run Locally
 
 Run these commands from the repository root. Install the Python packages in your environment:
 
@@ -87,12 +87,10 @@ The script prints an example list for *Jurassic Park*. It clips TagDL scores to 
 
 I haven't put Tag Genome in the Hit Rate@20 table. Its precomputed scores were built partly from ratings, so they could contain information related to ratings that my evaluation tries to hide.
 
-## Project layout
+## Project Layout
 
 - `src/`: recommenders, evaluation, and Streamlit dashboard
 - `tests/`: automated tests for the recommenders and evaluation
 - `notebooks/evaluation_notes.md`: investigations, example lists, and manual similarity checks
 - `data/`: locally downloaded datasets, ignored by Git
 - `outputs/`: generated evaluation CSVs, ignored by Git
-
-MovieLens and Tag Genome data are provided by [GroupLens](https://files.grouplens.org/datasets/). Follow their dataset terms when using or sharing the data.
