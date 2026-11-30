@@ -495,3 +495,49 @@ An exact tag match can also be misleading. *Pride & Prejudice* is tagged "In Net
 
 Tried SVD with 100 components on the same 5,000 hidden-movie trials, refitting without the hidden rating. Hit Rate@20 was 7.60%, below basic item-to-item cosine (8.80%). It moved Emma to 5th for Sense and Sensibility, but also put The Sixth Sense near the top for Toy Story. It seems to capture shared audiences more than the kind of movie similarity I want.
 
+## Tag Genome Similarity Check (November 30, 2026)
+
+I tried the 2021 Tag Genome's `tagdl.csv` scores as movie descriptions. I clipped scores to 0–1, filled one missing movie-tag score with that tag's average, and ranked candidates by cosine similarity to the seed's tag-score vector. The Tag Genome overlaps with 7,386 of the 9,742 movies in this project, so these lists only include movies in both datasets. This is a first look at similar movies, not a Hit Rate@20 result.
+
+Rate each movie against the seed: **2** = strong match, **1** = some connection but questionable, **0** = unrelated. Use **?** if I don't know enough to score it; don't count that as zero. The top-five subtotal can be compared with my earlier five-movie checks. Fill in a subtotal only after all five movies have scores.
+
+### Sense and Sensibility (1995)
+
+What counts as similar: Period romance, family and marriage pressures, and social class.
+
+1. Pride and Prejudice (1995) (2)
+2. Pride and Prejudice (1940) (2)
+3. Pride & Prejudice (2005) (2)
+4. Persuasion (1995) (2)
+5. Emma (1996) (2)
+6. Mansfield Park (1999) (2)
+7. Shakespeare in Love (1998) (1)
+8. Jane Eyre (1996) (2)
+9. Possession (2002) (1)
+10. Persuasion (2007) (2)
+
+Top-five subtotal: 10/10
+Top-ten total: 18/20
+
+Notes: These movie recommendations are some of the best I've seen thus far in this lab.
+
+### Toy Story (1995)
+
+What counts as similar: Family movies about friendship and adventure.
+
+1. Monsters, Inc. (2001) (2)
+2. Toy Story 2 (1999) (2)
+3. A Bug's Life (1998) (2)
+4. Finding Nemo (2003) (2)
+5. Toy Story 3 (2010) (2)
+6. Ratatouille (2007) (2)
+7. The Incredibles (2004) (2)
+8. Shrek (2001) (2)
+9. Up (2009) (2)
+10. Ice Age (2002) (2)
+
+Top-five subtotal: 10/10
+Top-ten total: 20/20
+
+Notes: Again, all very good recommendations. Possibility of a bias between movies from Pixar or similar production companies.
+
