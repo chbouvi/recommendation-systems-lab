@@ -1,116 +1,98 @@
 # Recommendation Systems Lab
 
-A machine learning project that uses the MovieLens dataset to compare different recommendation approaches.
+I use Python and the [MovieLens latest-small dataset](https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html) to build and compare movie recommenders. Each method starts with one movie someone liked. I use a Streamlit dashboard to look at the recommendations and evaluation results.
 
-## MVP
+I'm interested in two questions: can a method find another movie the user liked, and does it recommend movies that actually resemble the starting movie? I've found that these aren't always the same thing.
 
-A recommendation lab that explains why items are recommended, compares content-based filtering and collaborative filtering, and evaluates recommendation quality.
+## Recommenders
 
-## Current Progress
+| Method | How it ranks movies |
+| --- | --- |
+| Content-based | Shared genres with the seed movie, with rating count and average rating as tie-breakers |
+| Collaborative | Movies liked by other users who liked the seed, scored using the share of those users and their average rating |
+| Popularity baseline | Movies with the most ratings of 4 stars or higher - it ignores the seed movie |
+| Item-to-item | Cosine similarity between binary movie-by-user like vectors (rating >= 4 means a like) |
+| Cosine + popularity | Weighted blend of item-to-item cosine and scaled overall like counts |
+| Cosine + genre | Weighted blend of item-to-item cosine and genre overlap |
 
-- Explored MovieLens ratings and movie metadata
-- Built a genre-based content recommender
-- Added shared-genre explanations for recommendations
-- Added rating count and average rating as tie-breakers for ranked recommendations
-- Built an initial collaborative filtering baseline using highly rated movies from similar users
-- Added average similar-user rating to collaborative recommendations
-- Added pytest tests for content-based and collaborative filtering behavior
-- Added repeated one-user evaluation across multiple K values using hidden liked movies and averaged Precision@K, Recall@K, and Hit Rate@K
-- Added multi-user evaluation across multiple K values
-- Added evaluation support for recommender method selection across content-based, collaborative, and popular baseline methods
-- Added normalized collaborative scoring using the ratio of similar users who liked each movie and the average rating
-- Added evaluation summaries saved as CSV
-- Added a Streamlit dashboard for viewing evaluation outputs, summary metrics, and metric comparisons
-- Added interactive dashboard examples for comparing content-based, collaborative, and popular baseline recommendations from a selected seed movie
-- Filtered dashboard seed movie choices to movies with enough high ratings for collaborative filtering
-- Added a popular baseline recommender based on movies rated highest globally
-- Compared content-based filtering, collaborative filtering, and the popular baseline in evaluation
-- Added a best-method-by-metric summary table to dashboard
-- Added a dashboard evaluation interpretation section
+I use the popularity baseline as a point of comparison. It simply returns movies that many people rated highly. If another method beats it at finding a user's hidden liked movie, that suggests it is doing more than recommending generally popular movies. It doesn't prove that the recommendations are similar to the seed, though.
 
-## How It Works
-
-The project currently includes three recommendation approaches.
-
-The content-based recommender looks at each movie's genres and compares movies based on how many genres they have in common. For example, if two movies both include `Adventure`, `Animation`, and `Comedy`, they get a higher similarity score than movies with fewer overlapping genres. If multiple movies have the same similarity score, the recommender uses rating count and average rating to help decide the order.
-
-The collaborative filtering recommender uses user behavior instead of movie genres. It finds users who rated a selected movie highly, then recommends other movies those users also rated highly. It also tracks how many similar users liked each movie, their average rating for that movie, and a normalized collaborative score using the ratio of similar users who liked each movie and the average rating.
-
-For `Toy Story (1995)`, the content-based recommender returns movies like `Shrek`, `Toy Story 2`, and `Monsters, Inc.`, while the collaborative filtering recommender returns movies like `The Shawshank Redemption`, `Forrest Gump`, and `Star Wars: Episode IV - A New Hope`.
-
-This illustrates the difference between recommending based on features and recommending based on user behavior.
-
-The popular baseline recommends movies with the most high ratings globally, excluding the selected seed movie. It doesn't use genres or similar-user behavior like the other recommenders, so it gives a simple comparison to use when judging whether the other methods are better in evaluation than general popularity.
+These six methods are in the dashboard and the hidden-movie evaluation. I'm also trying a [Tag Genome recommender](src/tag_genome.py), which compares precomputed movie-tag scores from GroupLens. That is a standalone experiment for now and isn't tied into the evaluation or dashboard yet. I tried SVD as well and the results are in my [evaluation notes](notebooks/evaluation_notes.md).
 
 ## Evaluation
 
-The project includes an evaluation setup using a hidden movie. It randomly hides one movie a user rated highly (rating >= 4.0), generates recommendations from another liked movie, and checks whether the hidden movie appears in the top K recommendations.
+In each trial, I hide one movie a user rated 4 stars or higher, use another movie they liked as the seed, and check whether the hidden movie appears in the top K recommendations. I remove the hidden rating before generating the list. All six methods get the same user, seed, and hidden movie for each trial.
 
-The evaluation computes average Precision@K, Recall@K, and Hit Rate@K across multiple trials and K values.
+The current run uses 100 users and 50 trials per user: **5,000 trials per method**. Hit Rate@20 is the percentage of trials where the hidden movie appears in the top 20:
 
-The evaluation also averages metrics across multiple users, which gives a broader view than a single-user demo.
+| Method | Hit Rate@20 |
+| --- | ---: |
+| Collaborative | 12.66% |
+| Cosine + popularity | 11.24% |
+| Popularity baseline | 10.54% |
+| Item-to-item | 8.80% |
+| Cosine + genre | 7.70% |
+| Content-based | 4.34% |
 
-The evaluation can run the content-based, collaborative, or popular baseline recommender across random user samples, multiple trials per user, and multiple K values.
+Collaborative filtering has the highest hit rate so far: 12.66%, compared with 10.54% for the popularity baseline. On this test, it does better than simply suggesting the movies most people like.
 
-The evaluation script also saves a summary CSV with each recommender method, K value, precision, recall, hit rate, number of users, and trials per user.
+The evaluator also reports K=5 and K=10, plus Precision@K and Recall@K. Because I hide only one movie per trial, Recall@K is the same as Hit Rate@K, and Precision@K is Hit Rate@K divided by K.
 
-The evaluation script now also stores trial-level rows with the trial id, method, user id, seed movie, hidden ids, K value, and hit rate. The evaluator uses matched seed movies and hidden targets across all methods for the same user, trial, and K value, and the automated tests verify that consistency across content-based, collaborative, and popular recommenders.
+This test measures whether a method can recover another movie the user liked. Someone who likes *Toy Story* might also like a horror movie, but a good list of movies similar to *Toy Story* could still miss that hidden horror movie. I also score a few recommendation lists by hand in my [evaluation notes](notebooks/evaluation_notes.md).
 
-The latest evaluation compares content-based filtering, collaborative filtering, and the popular baseline. Collaborative filtering performed best on hidden-movie recovery, the popular baseline placed second, and content-based filtering placed third. This suggests that collaborative filtering is learning useful user-behavior patterns beyond simple movie popularity, while content-based filtering remains helpful for recommendations similar to the seed movie.
+## Run locally
 
-After updating the evaluation to remove each target user's hidden rating before generating recommendations, collaborative filtering still achieved the best Hit Rate@20 and outperformed the popularity baseline. This suggests the collaborative method captures useful user-behavior patterns beyond simply recommending globally popular movies.
-
-## SQL Exploration
-
-I added a small SQLite exploration script to practice SQL directly on the MovieLens dataset used in this project. The script loads the `movies.csv` and `ratings.csv` files into in-memory SQLite tables and runs queries to answer some basic questions.
-
-Current questions done:
-- What are the top 10 most-rated movies?
-- What are the top 10 highest-average-rated movies with at least 20 ratings?
-- What genres appear most often among highly-rated movies?
-- What are the top 10 users by number of ratings?
-
-This helped connect SQL concepts like `JOIN`, `GROUP BY`, `COUNT`, `AVG`, `HAVING`, and `ORDER BY` to the dataset.
-
-## Testing
-
-The project uses pytest for automated tests. Tests live in the `tests/` folder, separate from the recommender code in `src/`.
-
-Run the test suite with:
+Run these commands from the repository root. Install the Python packages in your environment:
 
 ```bash
-pytest tests/
+python3 -m pip install pandas numpy scikit-learn streamlit plotly pytest
 ```
 
-Current tests check that recommenders handle valid and invalid inputs, return expected outputs, respect parameters like `top_n` and `min_rating`, compute evaluation metrics correctly, hold out hidden movies during evaluation, run evaluation across multiple K values and users, include trial-level results, and support method selection between content-based, collaborative, and popular baseline recommendations.
-
-## Dashboard
-
-The dashboard displays evaluation results, a best-method-by-metric summary table, an evaluation interpretation, summary metrics, metric comparison charts, and example recommendations for a selected seed movie.
-
-Run the Streamlit dashboard with:
+The datasets and generated evaluation files are excluded from Git. Download ml-latest-small and create an output directory:
 
 ```bash
+mkdir -p data outputs
+curl -L --fail -o data/ml-latest-small.zip https://files.grouplens.org/datasets/movielens/ml-latest-small.zip
+unzip -q data/ml-latest-small.zip -d data
+```
+
+Run the evaluation before opening the dashboard. The dashboard reads `outputs/evaluation_summary.csv`, which the evaluation creates. The full run can take a while.
+
+```bash
+python3 src/evaluate_recommenders.py
 streamlit run src/dashboard.py
 ```
 
-## MovieLens
+Run the tests with:
 
-MovieLens is a public movie ratings dataset commonly used for recommendation systems. It includes user ratings, movie titles, and movie genres.
+```bash
+python3 -m pytest tests/
+```
 
-## Planned Features
+### Optional: Tag Genome prototype
 
-- Explain method comparison results more clearly
-- Continue improving collaborative filtering recommendation ranking
-- Improve the Streamlit dashboard with more charts and examples
-- Expand tests for evaluation metrics and dashboard logic
+For the Tag Genome experiment, I use the [2021 GroupLens Tag Genome dataset](https://files.grouplens.org/datasets/tag-genome-2021/genome_2021_readme.txt). GroupLens provides the trained movie-tag scores. The full download is about 1.8 GB, but this experiment only needs `scores/tagdl.csv`.
 
-## Planned Tech Stack
+```bash
+curl -L --fail --retry 3 --continue-at - \
+  -o data/genome_2021.zip \
+  https://files.grouplens.org/datasets/tag-genome-2021/genome_2021.zip
+unzip -j data/genome_2021.zip \
+  movie_dataset_public_final/scores/tagdl.csv \
+  -d data/tag-genome-2021
+python3 src/tag_genome.py
+```
 
-- Python
-- Pandas
-- NumPy
-- scikit-learn
-- Streamlit
-- Plotly
-- Pytest
+The script prints an example list for *Jurassic Park*. It clips TagDL scores to 0–1, fills one missing score with that tag's average, and ranks movies present in both datasets. The datasets share 7,386 of the 9,742 movies in MovieLens latest-small. The lists for *Sense and Sensibility* and *Toy Story* looked good - their scores are in my [notes](notebooks/evaluation_notes.md). *Jurassic Park* also returned some broader action and adventure movies, so I'm checking more seeds before judging this method.
+
+I haven't put Tag Genome in the Hit Rate@20 table. Its precomputed scores were built partly from ratings, so they could contain information related to ratings that my evaluation tries to hide.
+
+## Project layout
+
+- `src/`: recommenders, evaluation, and Streamlit dashboard
+- `tests/`: automated tests for the recommenders and evaluation
+- `notebooks/evaluation_notes.md`: investigations, example lists, and manual similarity checks
+- `data/`: locally downloaded datasets, ignored by Git
+- `outputs/`: generated evaluation CSVs, ignored by Git
+
+MovieLens and Tag Genome data are provided by [GroupLens](https://files.grouplens.org/datasets/). Follow their dataset terms when using or sharing the data.
