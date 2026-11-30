@@ -45,7 +45,7 @@ This test measures whether a method can recover another movie the user liked. So
 Run these commands from the repository root. Install the Python packages in your environment:
 
 ```bash
-python3 -m pip install pandas numpy scikit-learn streamlit plotly pytest
+python3 -m pip install -r requirements.txt
 ```
 
 The datasets and generated evaluation files are excluded from Git. Download ml-latest-small and create an output directory:
